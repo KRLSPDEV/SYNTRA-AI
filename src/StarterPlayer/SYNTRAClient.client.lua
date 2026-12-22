@@ -106,7 +106,7 @@ make("TextLabel", {
     Position = UDim2.fromOffset(17, 35),
     Size = UDim2.new(1, -80, 0, 16),
     Font = Enum.Font.Gotham,
-    Text = "AI COMPANION  •  FOUNDATION",
+    Text = "AI COMPANION  •  AI BRAIN",
     TextColor3 = C.cyan,
     TextSize = 9,
     TextXAlignment = Enum.TextXAlignment.Left,
