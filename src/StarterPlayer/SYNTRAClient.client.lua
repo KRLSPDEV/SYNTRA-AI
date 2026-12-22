@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+local remote = ReplicatedStorage:WaitForChild("SYNTRARequest", 15)
 
 local COLORS = {
     background = Color3.fromRGB(13, 15, 25),
@@ -193,7 +194,6 @@ local sendButton = create("TextButton", {
 }, inputBar)
 addCorner(sendButton, 9)
 
-local remote = nil
 local waitingForReply = false
 
 local function sendMessage()
@@ -257,13 +257,7 @@ if workspace.CurrentCamera then
     workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLayout)
 end
 
-task.spawn(function()
-    remote = ReplicatedStorage:WaitForChild("SYNTRARequest", 15)
-    if not remote then
-        addMessage("I can't find the SYNTRA server script. Check ServerScriptService.", false)
-        return
-    end
-
+if remote then
     remote.OnClientEvent:Connect(function(action, response)
         if action == "Reply" and typeof(response) == "string" then
             addMessage(response, false)
@@ -271,4 +265,6 @@ task.spawn(function()
             sendButton.Text = "↑"
         end
     end)
-end)
+else
+    addMessage("I can't find the SYNTRA server script. Check ServerScriptService.", false)
+end
