@@ -12,7 +12,7 @@ local TextService = game:GetService("TextService")
 local REMOTE_NAME = "SYNTRARequest"
 local MAX_MESSAGE_LENGTH = 500
 local REQUEST_COOLDOWN = 2
-local BACKEND_URL = "https://YOUR-BACKEND-HOST/chat" -- Replace with your deployed HTTPS URL.
+local BACKEND_URL = "https://syntra-ai-backend.onrender.com/chat"
 
 local remote = ReplicatedStorage:FindFirstChild(REMOTE_NAME)
 if not remote then
