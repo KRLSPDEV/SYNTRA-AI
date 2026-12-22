@@ -1,5 +1,5 @@
--- SYNTRA AI - Client interface
--- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
+-- SYNTRA AI - Client UI
+-- Install as a LocalScript in StarterPlayer > StarterPlayerScripts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,260 +7,237 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local remote = ReplicatedStorage:WaitForChild("SYNTRARequest")
 
-local C = {
-    bg = Color3.fromRGB(13, 15, 25),
+local COLORS = {
+    background = Color3.fromRGB(13, 15, 25),
     panel = Color3.fromRGB(20, 23, 37),
-    panelLight = Color3.fromRGB(29, 33, 51),
+    surface = Color3.fromRGB(29, 33, 51),
     purple = Color3.fromRGB(145, 92, 255),
     cyan = Color3.fromRGB(55, 220, 238),
     text = Color3.fromRGB(240, 242, 255),
     muted = Color3.fromRGB(155, 163, 188),
-    user = Color3.fromRGB(75, 54, 130),
-    assistant = Color3.fromRGB(34, 40, 59),
-    border = Color3.fromRGB(61, 68, 96),
+    userBubble = Color3.fromRGB(75, 54, 130),
+    aiBubble = Color3.fromRGB(34, 40, 59),
 }
 
-local function make(className, props, parent)
-    local obj = Instance.new(className)
-    for key, value in pairs(props) do obj[key] = value end
-    obj.Parent = parent
-    return obj
+local function create(className, properties, parent)
+    local instance = Instance.new(className)
+    for property, value in pairs(properties) do
+        instance[property] = value
+    end
+    instance.Parent = parent
+    return instance
 end
 
-local function round(parent, radius)
-    make("UICorner", {CornerRadius = UDim.new(0, radius or 12)}, parent)
+local function addCorner(parent, radius)
+    create("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
 end
 
-local function outline(parent, color, transparency)
-    make("UIStroke", {
-        Color = color or C.border,
-        Transparency = transparency or 0.35,
-        Thickness = 1,
-    }, parent)
-end
-
-local gui = make("ScreenGui", {
+local gui = create("ScreenGui", {
     Name = "SYNTRA_GUI",
     ResetOnSpawn = false,
+    DisplayOrder = 20,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, playerGui)
 
-local launcher = make("TextButton", {
+local launcher = create("TextButton", {
     Name = "OpenSYNTRA",
     AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -20, 1, -22),
+    Position = UDim2.new(1, -18, 1, -18),
     Size = UDim2.fromOffset(58, 58),
-    BackgroundColor3 = C.purple,
+    BackgroundColor3 = COLORS.purple,
     Text = "S",
-    TextColor3 = C.text,
+    TextColor3 = COLORS.text,
     TextSize = 28,
     Font = Enum.Font.GothamBold,
+    AutoButtonColor = true,
 }, gui)
-round(launcher, 20)
-outline(launcher, C.cyan, 0.12)
+addCorner(launcher, 20)
+create("UIStroke", {Color = COLORS.cyan, Thickness = 1.5, Transparency = 0.1}, launcher)
 
-local panel = make("Frame", {
+local panel = create("Frame", {
     Name = "AssistantPanel",
     AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -20, 1, -92),
-    Size = UDim2.fromOffset(360, 440),
-    BackgroundColor3 = C.bg,
+    Position = UDim2.new(1, -18, 1, -88),
+    Size = UDim2.fromOffset(350, 430),
+    BackgroundColor3 = COLORS.background,
     Visible = false,
+    ClipsDescendants = true,
 }, gui)
-round(panel, 18)
-outline(panel, C.purple, 0.15)
+addCorner(panel, 18)
+create("UIStroke", {Color = COLORS.purple, Thickness = 1.5, Transparency = 0.15}, panel)
 
-make("UISizeConstraint", {
-    MinSize = Vector2.new(260, 300),
-    MaxSize = Vector2.new(440, 560),
-}, panel)
-
-local header = make("Frame", {
-    Size = UDim2.new(1, 0, 0, 64),
-    BackgroundColor3 = C.panel,
-}, panel)
-round(header, 18)
-
-make("Frame", {
-    Position = UDim2.new(0, 0, 1, -2),
-    Size = UDim2.new(1, 0, 0, 2),
-    BackgroundColor3 = C.cyan,
+local header = create("Frame", {
+    Size = UDim2.new(1, 0, 0, 62),
+    BackgroundColor3 = COLORS.panel,
     BorderSizePixel = 0,
-}, header)
+}, panel)
 
-make("TextLabel", {
+create("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(16, 8),
-    Size = UDim2.new(1, -76, 0, 27),
+    Position = UDim2.fromOffset(16, 7),
+    Size = UDim2.new(1, -70, 0, 27),
     Font = Enum.Font.GothamBold,
     Text = "SYNTRA",
-    TextColor3 = C.text,
+    TextColor3 = COLORS.text,
     TextSize = 19,
     TextXAlignment = Enum.TextXAlignment.Left,
 }, header)
 
-make("TextLabel", {
+create("TextLabel", {
     BackgroundTransparency = 1,
-    Position = UDim2.fromOffset(17, 35),
-    Size = UDim2.new(1, -80, 0, 16),
+    Position = UDim2.fromOffset(17, 34),
+    Size = UDim2.new(1, -70, 0, 16),
     Font = Enum.Font.Gotham,
-    Text = "AI COMPANION  •  AI BRAIN",
-    TextColor3 = C.cyan,
-    TextSize = 9,
+    Text = "AI ASSISTANT",
+    TextColor3 = COLORS.cyan,
+    TextSize = 10,
     TextXAlignment = Enum.TextXAlignment.Left,
 }, header)
 
-local close = make("TextButton", {
-    Position = UDim2.new(1, -44, 0, 14),
+local closeButton = create("TextButton", {
+    Position = UDim2.new(1, -43, 0, 13),
     Size = UDim2.fromOffset(30, 30),
-    BackgroundColor3 = C.panelLight,
-    Text = "×",
-    TextColor3 = C.text,
-    TextSize = 22,
-    Font = Enum.Font.Gotham,
+    BackgroundColor3 = COLORS.surface,
+    Text = "X",
+    TextColor3 = COLORS.text,
+    TextSize = 16,
+    Font = Enum.Font.GothamBold,
 }, header)
-round(close, 9)
+addCorner(closeButton, 9)
 
-local messages = make("ScrollingFrame", {
+local messageList = create("ScrollingFrame", {
     Name = "Messages",
-    Position = UDim2.fromOffset(12, 76),
-    Size = UDim2.new(1, -24, 1, -145),
+    Position = UDim2.fromOffset(12, 72),
+    Size = UDim2.new(1, -24, 1, -136),
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
     ScrollBarThickness = 3,
-    ScrollBarImageColor3 = C.purple,
-    CanvasSize = UDim2.new(),
+    ScrollBarImageColor3 = COLORS.purple,
     AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
 }, panel)
 
-local layout = make("UIListLayout", {
-    Padding = UDim.new(0, 9),
+local listLayout = create("UIListLayout", {
+    Padding = UDim.new(0, 8),
     SortOrder = Enum.SortOrder.LayoutOrder,
-}, messages)
+}, messageList)
 
-make("UIPadding", {
+create("UIPadding", {
     PaddingTop = UDim.new(0, 4),
     PaddingBottom = UDim.new(0, 8),
     PaddingLeft = UDim.new(0, 2),
-    PaddingRight = UDim.new(0, 5),
-}, messages)
+    PaddingRight = UDim.new(0, 4),
+}, messageList)
 
-local function addMessage(text, fromUser)
-    local bubble = make("TextLabel", {
+local function addMessage(message, fromUser)
+    local bubble = create("TextLabel", {
         Name = fromUser and "UserMessage" or "AssistantMessage",
         AutomaticSize = Enum.AutomaticSize.Y,
-        Size = UDim2.new(1, fromUser and -42 or -22, 0, 36),
-        BackgroundColor3 = fromUser and C.user or C.assistant,
-        Text = text,
-        TextColor3 = C.text,
+        Size = UDim2.new(1, fromUser and -35 or -12, 0, 34),
+        BackgroundColor3 = fromUser and COLORS.userBubble or COLORS.aiBubble,
+        Text = message,
+        TextColor3 = COLORS.text,
         TextSize = 13,
         Font = Enum.Font.Gotham,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
-    }, messages)
-    round(bubble, 12)
-    make("UIPadding", {
-        PaddingTop = UDim.new(0, 10),
-        PaddingBottom = UDim.new(0, 10),
-        PaddingLeft = UDim.new(0, 12),
-        PaddingRight = UDim.new(0, 12),
+    }, messageList)
+    addCorner(bubble, 11)
+    create("UIPadding", {
+        PaddingTop = UDim.new(0, 9),
+        PaddingBottom = UDim.new(0, 9),
+        PaddingLeft = UDim.new(0, 11),
+        PaddingRight = UDim.new(0, 11),
     }, bubble)
 
     task.defer(function()
-        messages.CanvasPosition = Vector2.new(0, math.max(0, layout.AbsoluteContentSize.Y))
+        messageList.CanvasPosition = Vector2.new(0, listLayout.AbsoluteContentSize.Y)
     end)
 end
 
-addMessage("Hello, " .. player.DisplayName .. "! I'm SYNTRA. What would you like help with?", false)
+addMessage("Hi " .. player.DisplayName .. "! I'm SYNTRA. What can I help you with?", false)
 
-local inputBar = make("Frame", {
-    Position = UDim2.new(0, 12, 1, -58),
-    Size = UDim2.new(1, -24, 0, 46),
-    BackgroundColor3 = C.panelLight,
+local inputBar = create("Frame", {
+    Position = UDim2.new(0, 12, 1, -54),
+    Size = UDim2.new(1, -24, 0, 42),
+    BackgroundColor3 = COLORS.surface,
+    BorderSizePixel = 0,
 }, panel)
-round(inputBar, 13)
-outline(inputBar, C.border, 0.55)
+addCorner(inputBar, 12)
 
-local input = make("TextBox", {
+local inputBox = create("TextBox", {
     Name = "MessageInput",
-    Position = UDim2.fromOffset(12, 0),
-    Size = UDim2.new(1, -66, 1, 0),
+    Position = UDim2.fromOffset(11, 0),
+    Size = UDim2.new(1, -58, 1, 0),
     BackgroundTransparency = 1,
     ClearTextOnFocus = false,
-    PlaceholderText = "Ask SYNTRA something...",
-    PlaceholderColor3 = C.muted,
+    PlaceholderText = "Message SYNTRA...",
+    PlaceholderColor3 = COLORS.muted,
     Text = "",
-    TextColor3 = C.text,
+    TextColor3 = COLORS.text,
     TextSize = 13,
     Font = Enum.Font.Gotham,
     TextXAlignment = Enum.TextXAlignment.Left,
 }, inputBar)
 
-local send = make("TextButton", {
-    Position = UDim2.new(1, -42, 0, 5),
-    Size = UDim2.fromOffset(34, 36),
-    BackgroundColor3 = C.purple,
+local sendButton = create("TextButton", {
+    Position = UDim2.new(1, -40, 0, 4),
+    Size = UDim2.fromOffset(34, 34),
+    BackgroundColor3 = COLORS.purple,
     Text = "↑",
-    TextColor3 = C.text,
-    TextSize = 22,
+    TextColor3 = COLORS.text,
+    TextSize = 21,
     Font = Enum.Font.GothamBold,
 }, inputBar)
-round(send, 10)
+addCorner(sendButton, 9)
 
-local sending = false
+local remote = nil
+local waitingForReply = false
+
 local function sendMessage()
-    local text = input.Text:match("^%s*(.-)%s*$")
-    if text == "" or sending then return end
-    if #text > 500 then
-        addMessage("Please keep messages under 500 characters.", false)
+    local message = inputBox.Text:match("^%s*(.-)%s*$")
+    if message == "" or waitingForReply then
+        return
+    end
+    if #message > 500 then
+        addMessage("Please keep your message under 500 characters.", false)
+        return
+    end
+    if not remote then
+        addMessage("The game server connection is not ready yet. Please try again shortly.", false)
         return
     end
 
-    addMessage(text, true)
-    input.Text = ""
-    sending = true
-    send.Text = "…"
-    remote:FireServer("SendMessage", text)
+    addMessage(message, true)
+    inputBox.Text = ""
+    waitingForReply = true
+    sendButton.Text = "..."
+    remote:FireServer("SendMessage", message)
 end
 
-send.Activated:Connect(sendMessage)
-input.FocusLost:Connect(function(enterPressed)
-    if enterPressed then sendMessage() end
-end)
-
-remote.OnClientEvent:Connect(function(action, response)
-    if action ~= "Reply" or typeof(response) ~= "string" then return end
-    addMessage(response, false)
-    sending = false
-    send.Text = "↑"
-end)
-
-local function setOpen(isOpen)
-    if isOpen then
-        panel.Visible = true
-        local target = panel.Size
-        panel.Size = UDim2.new(target.X.Scale, target.X.Offset, target.Y.Scale, target.Y.Offset - 18)
-        TweenService:Create(panel, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Size = target,
-        }):Play()
-    else
-        panel.Visible = false
+sendButton.Activated:Connect(sendMessage)
+inputBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        sendMessage()
     end
-end
+end)
 
 launcher.Activated:Connect(function()
-    setOpen(not panel.Visible)
+    panel.Visible = not panel.Visible
 end)
-close.Activated:Connect(function()
-    setOpen(false)
+
+closeButton.Activated:Connect(function()
+    panel.Visible = false
 end)
 
 local function updateLayout()
     local camera = workspace.CurrentCamera
-    if not camera then return end
+    if not camera then
+        return
+    end
+
     local viewport = camera.ViewportSize
     if viewport.X < 600 then
         panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -269,9 +246,9 @@ local function updateLayout()
         launcher.Position = UDim2.new(1, -16, 1, -16)
     else
         panel.AnchorPoint = Vector2.new(1, 1)
-        panel.Position = UDim2.new(1, -20, 1, -92)
-        panel.Size = UDim2.fromOffset(360, 440)
-        launcher.Position = UDim2.new(1, -20, 1, -22)
+        panel.Position = UDim2.new(1, -18, 1, -88)
+        panel.Size = UDim2.fromOffset(350, 430)
+        launcher.Position = UDim2.new(1, -18, 1, -18)
     end
 end
 
@@ -279,3 +256,19 @@ updateLayout()
 if workspace.CurrentCamera then
     workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLayout)
 end
+
+task.spawn(function()
+    remote = ReplicatedStorage:WaitForChild("SYNTRARequest", 15)
+    if not remote then
+        addMessage("I can't find the SYNTRA server script. Check ServerScriptService.", false)
+        return
+    end
+
+    remote.OnClientEvent:Connect(function(action, response)
+        if action == "Reply" and typeof(response) == "string" then
+            addMessage(response, false)
+            waitingForReply = false
+            sendButton.Text = "↑"
+        end
+    end)
+end)
